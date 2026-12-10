@@ -363,15 +363,45 @@ youssef@debian:~$ curl http://10.0.0.67
 
 ---
 
-## Authors
-
-- [**abdelhadielmoujibi**](https://github.com/abdelhadielmoujibi)
-- [**nj-ysf**](https://github.com/nj-ysf)
-
 <div align="center">
 
-**If this project helped you, consider giving it a star!**
+## Authors
 
-*NFV project: network virtualization from on-premises to the cloud*
+<table>
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/abdelhadielmoujibi">
+        <img src="https://github.com/abdelhadielmoujibi.png?size=200" width="110" height="110" alt="abdelhadielmoujibi" style="border-radius:50%"/>
+      </a>
+      <br/>
+      <b>Abdelhadi El Moujibi</b>
+      <br/>
+      <sub><a href="https://github.com/abdelhadielmoujibi">@abdelhadielmoujibi</a></sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/nj-ysf">
+        <img src="https://github.com/nj-ysf.png?size=200" width="110" height="110" alt="nj-ysf" style="border-radius:50%"/>
+      </a>
+      <br/>
+      <b>Youssef</b>
+      <br/>
+      <sub><a href="https://github.com/nj-ysf">@nj-ysf</a></sub>
+    </td>
+  </tr>
+</table>
+
+<br/>
+
+<a href="https://github.com/abdelhadielmoujibi/hybrid-vmware-oci-network/stargazers">
+  <img src="https://img.shields.io/github/stars/abdelhadielmoujibi/hybrid-vmware-oci-network?style=for-the-badge&label=Star%20this%20project&color=F80000" alt="GitHub stars"/>
+</a>
+
+<sub>If this project helped you, consider giving it a star.</sub>
+
+<br/><br/>
+
+<img src="https://img.shields.io/badge/NFV%20Project-On--Premises%20to%20Cloud-1F2937?style=flat-square" alt="NFV project"/>
+
+<sub><i>Network virtualization from on-premises to the cloud</i></sub>
 
 </div>
