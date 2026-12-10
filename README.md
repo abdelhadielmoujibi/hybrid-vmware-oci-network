@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌐 Hybrid VMware ESXi ↔ Oracle Cloud Network
+# Hybrid VMware ESXi ↔ Oracle Cloud Network
 
 ### Network Functions Virtualization (NFV): connecting an on-premises VMware site to Oracle Cloud Infrastructure through a site-to-site WireGuard VPN
 
@@ -15,7 +15,7 @@
 [Demo](#-demo-video) •
 [Architecture](#-architecture) •
 [Traffic Flow](#-how-traffic-flows) •
-[Configuration](#%EF%B8%8F-configuration-reference) •
+[Configuration](#configuration-reference) •
 [Verification](#-verification--testing) •
 [Troubleshooting](#-troubleshooting)
 
@@ -23,7 +23,7 @@
 
 ---
 
-## 📖 Overview
+## Overview
 
 This project builds a **hybrid infrastructure** in which every network function (firewall, router, DNS/DHCP, VPN gateway, load balancer) runs as a **virtual machine** instead of a dedicated appliance. That is the core idea of **NFV (Network Functions Virtualization)**.
 
@@ -31,29 +31,29 @@ Two sites are connected:
 
 | Site | Platform | Role |
 |------|----------|------|
-| 🏢 **Local site** | VMware ESXi | Hosts the client network, the OPNsense firewall, the VyOS router and the dnsmasq DNS/DHCP server |
-| ☁️ **Cloud site** | Oracle Cloud Infrastructure (OCI) | Hosts the VPN gateway / HAProxy load balancer and two Nginx web servers |
+| **Local site** | VMware ESXi | Hosts the client network, the OPNsense firewall, the VyOS router and the dnsmasq DNS/DHCP server |
+| **Cloud site** | Oracle Cloud Infrastructure (OCI) | Hosts the VPN gateway / HAProxy load balancer and two Nginx web servers |
 
 The sites are joined by an encrypted **WireGuard site-to-site tunnel** (`wg0`, UDP `51820`). A machine on the local LAN reaches the cloud's private addresses as if they were on the same network, and HAProxy shares its requests between the two web servers.
 
-### ✨ Key features
+### Key features
 
-- 🔐 **Encrypted site-to-site VPN** with WireGuard between OPNsense and an OCI VM
-- 🧱 **Perimeter security** with OPNsense: WAN, LAN and WireGuard rules, NAT and port forwarding
-- 🔀 **Internal routing** through a VyOS virtual router for the `192.168.20.0/24` segment
-- 📛 **DNS and DHCP** for the local network from a lightweight dnsmasq VM
-- ⚖️ **Load balancing** with HAProxy (round-robin) across two Nginx backends
-- 🌍 **Two ways in**: from the internet via the public IP, and privately from the local site through the tunnel
+- **Encrypted site-to-site VPN** with WireGuard between OPNsense and an OCI VM
+- **Perimeter security** with OPNsense: WAN, LAN and WireGuard rules, NAT and port forwarding
+- **Internal routing** through a VyOS virtual router for the `192.168.20.0/24` segment
+- **DNS and DHCP** for the local network from a lightweight dnsmasq VM
+- **Load balancing** with HAProxy (round-robin) across two Nginx backends
+- **Two ways in**: from the internet via the public IP, and privately from the local site through the tunnel
 
 ---
 
-## 🎬 Demo Video
+## Demo Video
 
 <div align="center">
 
-[![▶ Watch the demo](Demo/demo-thumbnail.jpg)](Demo/demo.mp4)
+[![Watch the demo](Demo/demo-thumbnail.jpg)](Demo/demo.mp4)
 
-**▶ Click the image to watch the full demo (1 min 35 s)**: [`Demo/demo.mp4`](Demo/demo.mp4)
+**Click the image to watch the full demo (1 min 35 s)**: [`Demo/demo.mp4`](Demo/demo.mp4)
 
 </div>
 
@@ -69,7 +69,7 @@ The video uses a split screen: the **local site** (ESXi, Debian VM, OPNsense) on
 
 ---
 
-## 🏗 Architecture
+## Architecture
 
 <div align="center">
 
@@ -77,35 +77,9 @@ The video uses a split screen: the **local site** (ESXi, Debian VM, OPNsense) on
 
 </div>
 
-### Logical topology
-
-```mermaid
-flowchart LR
-    subgraph LOCAL["🏢 Local site: VMware ESXi"]
-        direction TB
-        DEB["💻 Debian client / dnsmasq<br/>192.168.10.5"]
-        VYOS["🔀 VyOS router<br/>192.168.10.2 → 192.168.20.0/24"]
-        OPN["🧱 OPNsense firewall<br/>LAN 192.168.10.1<br/>WAN 192.168.1.122<br/>wg0 10.9.0.2"]
-        DEB --> OPN
-        VYOS --- OPN
-    end
-
-    subgraph OCI["☁️ Oracle Cloud: VCN 10.0.0.0/24"]
-        direction TB
-        LB["⚖️ loadmachine<br/>VPN gateway + HAProxy<br/>10.0.0.67 · public 84.8.216.169<br/>wg0 10.9.0.1"]
-        S1["🌐 Nginx: Server One<br/>10.0.0.117"]
-        S2["🌐 Nginx: Server Two<br/>10.0.0.82"]
-        LB --> S1
-        LB --> S2
-    end
-
-    OPN <== "🔐 WireGuard wg0<br/>UDP 51820<br/>10.9.0.2 ↔ 10.9.0.1" ==> LB
-    NET(("🌍 Internet")) -- "HTTP :80" --> LB
-```
-
 ### Components
 
-#### 🏢 Local site (VMware ESXi)
+#### Local site (VMware ESXi)
 
 | Component | Address | Role |
 |-----------|---------|------|
@@ -114,7 +88,7 @@ flowchart LR
 | **VyOS router** | `192.168.10.2` (gateway `VYOS_GW`) | Routes the internal `192.168.20.0/24` segment. OPNsense has a static route to it through VyOS |
 | **dnsmasq / Debian VM** | `192.168.10.5/24`, gateway `192.168.10.1` | DNS and DHCP for the LAN. Also used as the test client in the demo |
 
-#### 🔐 Connectivity plane
+#### Connectivity plane
 
 | Parameter | Value |
 |-----------|-------|
@@ -124,7 +98,7 @@ flowchart LR
 | Cloud endpoint (loadmachine) | `10.9.0.1`, public `84.8.216.169:51820` |
 | Networks routed through the tunnel | `192.168.10.0/24` ⇄ `10.9.0.0/24` ⇄ `10.0.0.0/24` |
 
-#### ☁️ Oracle Cloud Infrastructure
+#### Oracle Cloud Infrastructure
 
 | Component | Address | Role |
 |-----------|---------|------|
@@ -135,7 +109,7 @@ flowchart LR
 > [!NOTE]
 > The addresses above match the running deployment shown in the demo video. In the architecture image, the HAProxy and Nginx labels (`.117`, `.82`, `.67`) are in a different order. When the two disagree, follow the demo.
 
-### 📋 Addressing plan
+### Addressing plan
 
 | Network | CIDR | Where |
 |---------|------|-------|
@@ -147,18 +121,18 @@ flowchart LR
 
 ---
 
-## 🔄 How Traffic Flows
+## How Traffic Flows
 
 ### Local client → cloud web service (through the VPN)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant C as 💻 Debian 192.168.10.5
-    participant O as 🧱 OPNsense (wg0 10.9.0.2)
-    participant L as ⚖️ loadmachine (wg0 10.9.0.1 / 10.0.0.67)
-    participant S1 as 🌐 Server One 10.0.0.117
-    participant S2 as 🌐 Server Two 10.0.0.82
+    participant C as Debian 192.168.10.5
+    participant O as OPNsense (wg0 10.9.0.2)
+    participant L as loadmachine (wg0 10.9.0.1 / 10.0.0.67)
+    participant S1 as Server One 10.0.0.117
+    participant S2 as Server Two 10.0.0.82
 
     C->>O: HTTP GET 10.0.0.67 (default gateway 192.168.10.1)
     Note over O: Route 10.0.0.0/24 → wg0<br/>Firewall rule on the WireGuard interface
@@ -178,7 +152,7 @@ sequenceDiagram
 ### Internet user → cloud web service
 
 ```
-Browser ──HTTP──▶ 84.8.216.169:80 (loadmachine / HAProxy) ──round-robin──▶ 10.0.0.117 | 10.0.0.82
+Browser ──HTTP── 84.8.216.169:80 (loadmachine / HAProxy) ──round-robin── 10.0.0.117 | 10.0.0.82
 ```
 
 ### Why masquerading is needed on the loadmachine
@@ -187,12 +161,12 @@ The Nginx servers only know the VCN routes, so they have no route back to `192.1
 
 ---
 
-## ⚙️ Configuration Reference
+## Configuration Reference
 
 > [!IMPORTANT]
 > The snippets below show the configuration used in this lab. Keys are placeholders. **Never commit real private keys.**
 
-### 1️⃣ OCI: loadmachine (WireGuard gateway)
+### 1. OCI: loadmachine (WireGuard gateway)
 
 **`/etc/wireguard/wg0.conf`**
 
@@ -232,7 +206,7 @@ sudo wg show
 | loadmachine VNIC | **Skip source/destination check** turned on (needed because it routes traffic that is not addressed to it) |
 | Host firewall (Ubuntu images) | Allow `51820/udp` and `80/tcp` in the iptables rules OCI ships with the image |
 
-### 2️⃣ OCI: HAProxy on the loadmachine
+### 2. OCI: HAProxy on the loadmachine
 
 **`/etc/haproxy/haproxy.cfg`** (relevant part)
 
@@ -255,7 +229,7 @@ sudo haproxy -c -f /etc/haproxy/haproxy.cfg   # validate
 sudo systemctl restart haproxy
 ```
 
-### 3️⃣ OCI: Nginx backends
+### 3. OCI: Nginx backends
 
 Each backend serves a page that names it, so you can see the load balancing at work:
 
@@ -268,7 +242,7 @@ echo "<h1>Server Two</h1>" | sudo tee /var/www/html/index.html
 sudo systemctl enable --now nginx
 ```
 
-### 4️⃣ Local site: OPNsense
+### 4. Local site: OPNsense
 
 | Menu | Setting |
 |------|---------|
@@ -283,7 +257,7 @@ sudo systemctl enable --now nginx
 | **Firewall ▸ NAT ▸ Port Forward** | WAN `TCP 2222` → `192.168.10.5:22` (SSH to the dnsmasq VM) |
 | **Firewall ▸ NAT ▸ Outbound** | Hybrid mode, with a rule for LAN traffic leaving through the WAN and the tunnel |
 
-### 5️⃣ Local site: VyOS
+### 5. Local site: VyOS
 
 ```bash
 configure
@@ -293,7 +267,7 @@ set protocols static route 0.0.0.0/0 next-hop 192.168.10.1
 commit ; save
 ```
 
-### 6️⃣ Local site: dnsmasq
+### 6. Local site: dnsmasq
 
 **`/etc/dnsmasq.conf`** (example)
 
@@ -308,7 +282,7 @@ server=1.1.1.1
 
 ---
 
-## ✅ Verification & Testing
+## Verification & Testing
 
 Run these checks in order. Each one tests one layer of the setup.
 
@@ -342,7 +316,7 @@ youssef@debian:~$ curl http://10.0.0.67
 
 ---
 
-## 🛠 Troubleshooting
+## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
@@ -355,17 +329,17 @@ youssef@debian:~$ curl http://10.0.0.67
 
 ---
 
-## 🔒 Security Considerations
+## Security Considerations
 
-- 🔑 **Keys**: generate a separate key pair for each peer and keep private keys out of the repository.
-- 🎯 **Least privilege**: restrict UDP `51820` on OCI to the local site's public IP where possible.
-- 🧱 **Segmentation**: allow only the flows you need (LAN → `10.0.0.0/24:80`, ICMP for diagnostics) on the OPNsense WireGuard interface.
-- 🚪 **SSH exposure**: the WAN `2222` forward is for lab use. In production, use the VPN or a bastion host and SSH keys only.
-- 🔐 **HTTPS**: add TLS termination on HAProxy (for example with Let's Encrypt) before exposing the service publicly.
+- **Keys**: generate a separate key pair for each peer and keep private keys out of the repository.
+- **Least privilege**: restrict UDP `51820` on OCI to the local site's public IP where possible.
+- **Segmentation**: allow only the flows you need (LAN → `10.0.0.0/24:80`, ICMP for diagnostics) on the OPNsense WireGuard interface.
+- **SSH exposure**: the WAN `2222` forward is for lab use. In production, use the VPN or a bastion host and SSH keys only.
+- **HTTPS**: add TLS termination on HAProxy (for example with Let's Encrypt) before exposing the service publicly.
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 .
@@ -379,7 +353,7 @@ youssef@debian:~$ curl http://10.0.0.67
 
 ---
 
-## 🚀 Roadmap
+## Roadmap
 
 - [ ] Commit the sanitized configuration exports (OPNsense XML, VyOS `config.boot`, `haproxy.cfg`, `dnsmasq.conf`)
 - [ ] Automate the OCI side with Terraform and the VM setup with Ansible
@@ -389,16 +363,14 @@ youssef@debian:~$ curl http://10.0.0.67
 
 ---
 
-## 👥 Authors
+## Authors
 
-| | Contributor |
-|---|---|
-| 👤 | [**abdelhadielmoujibi**](https://github.com/abdelhadielmoujibi) |
-| 👤 | [**nj-ysf**](https://github.com/nj-ysf) |
+- [**abdelhadielmoujibi**](https://github.com/abdelhadielmoujibi)
+- [**nj-ysf**](https://github.com/nj-ysf)
 
 <div align="center">
 
-**⭐ If this project helped you, consider giving it a star!**
+**If this project helped you, consider giving it a star!**
 
 *NFV project: network virtualization from on-premises to the cloud*
 
